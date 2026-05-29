@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>工作機械 輸出スキーム提案書 | 大和機械貿易 × WOLRDing × ダイチトレード</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;700;900&family=Oswald:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:#12100e; --paper:#f5f2ec; --steel:#2c3e50;
+  --gold:#b8960c; --mid:#5a5a5a; --rule:#d0c9b8; --light:#ede9df;
+  --daiwa:    #1a3a6b;
+  --worlding: #1a6b3c;
+  --daichi:   #d2600a;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Noto Sans JP',sans-serif;
+  font-size:13px;
+  line-height:1.8;
+}
+
+/* ── LANG BAR ── */
+.lang-bar {
+  position:fixed; top:0; right:0; z-index:1000;
+  display:flex; align-items:stretch;
+  background:var(--ink); border-bottom-left-radius:6px;
+  overflow:hidden; box-shadow:0 2px 16px rgba(0,0,0,.4);
+}
+.lang-btn {
+  padding:11px 22px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px; letter-spacing:.15em; text-transform:uppercase;
+  cursor:pointer; border:none; background:transparent; color:#666;
+  transition:background .18s, color .18s;
+}
+.lang-btn.active { background:var(--daichi); color:#fff; }
+.lang-btn:hover:not(.active) { background:#1e1e1e; color:var(--paper); }
+.lang-divider { width:1px; background:#2a2a2a; }
+
+/* ── LANG SWITCHING ── */
+.t { display:none; }
+body.lang-ja .t.ja { display:inline; }
+body.lang-en .t.en { display:inline; }
+.tb { display:none; }
+body.lang-ja .tb.ja { display:block; }
+body.lang-en .tb.en { display:block; }
+
+/* ── COVER ── */
+.cover {
+  min-height:100vh;
+  display:flex; flex-direction:column; justify-content:center;
+  padding:80px 88px;
+  background:var(--steel);
+  color:var(--paper);
+  position:relative; overflow:hidden;
+}
+.cover::before {
+  content:'';
+  position:absolute; inset:0;
+  background:
+    repeating-linear-gradient(90deg,transparent,transparent 59px,rgba(255,255,255,.025) 59px,rgba(255,255,255,.025) 60px),
+    repeating-linear-gradient(0deg,transparent,transparent 59px,rgba(255,255,255,.025) 59px,rgba(255,255,255,.025) 60px);
+  pointer-events:none;
+}
+.cover::after {
+  content:'';
+  position:absolute;
+  right:-120px; top:-80px;
+  width:520px; height:520px;
+  border:1px solid rgba(210,96,10,.3);
+  border-radius:50%;
+  pointer-events:none;
+}
+.cover-chip {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px; letter-spacing:.3em; color:var(--gold);
+  text-transform:uppercase; margin-bottom:52px;
+  border:1px solid #3d4f62;
+  display:inline-block; padding:5px 16px;
+}
+.cover-eyebrow {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px; letter-spacing:.2em; color:#7a8fa0;
+  text-transform:uppercase; margin-bottom:16px;
+}
+.cover-title {
+  font-family:'Oswald',sans-serif;
+  font-size:clamp(48px,8vw,96px);
+  line-height:.94; letter-spacing:.02em;
+  margin-bottom:28px; font-weight:700;
+}
+.cover-title .accent { color:var(--daichi); }
+.cover-title .thin { font-weight:400; color:#7a8fa0; }
+.cover-rule { width:56px; height:3px; background:var(--daichi); margin-bottom:48px; }
+.cover-sub {
+  font-size:14px; font-weight:300; color:#99aab8;
+  max-width:620px; line-height:2.1; margin-bottom:64px;
+}
+.cover-sub strong { color:var(--paper); font-weight:700; }
+
+/* THREE-PARTY BADGES */
+.party-badges {
+  display:flex; gap:0; margin-bottom:52px;
+}
+.party-badge {
+  padding:14px 28px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px; letter-spacing:.1em;
+  display:flex; flex-direction:column; gap:4px;
+}
+.party-badge .role { font-size:9px; letter-spacing:.2em; opacity:.6; }
+.party-badge .name { font-size:13px; font-weight:500; }
+.pb-daiwa { background:var(--daiwa); color:#fff; }
+.pb-worlding { background:var(--worlding); color:#fff; }
+.pb-daichi { background:var(--daichi); color:#fff; }
+.pb-sep { width:1px; background:rgba(255,255,255,.1); }
+
+.cover-meta {
+  display:flex; gap:48px;
+  border-top:1px solid #2a3a4a; padding-top:32px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px; color:#5a7080; flex-wrap:wrap;
+}
+.cover-meta strong { color:var(--paper); display:block; margin-bottom:4px; font-size:11px; }
+
+/* ── SECTIONS ── */
+.section { padding:72px 88px; border-bottom:1px solid var(--rule); }
+.section.dark { background:var(--ink); color:var(--paper); }
+.section.steel { background:var(--steel); color:var(--paper); }
+.section.light { background:var(--paper); }
+.section.tinted { background:var(--light); }
+
+.sec-eyebrow {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px; letter-spacing:.25em; color:var(--daichi);
+  text-transform:uppercase; margin-bottom:10px;
+}
+.sec-title {
+  font-family:'Oswald',sans-serif;
+  font-size:40px; letter-spacing:.03em; line-height:1.1;
+  margin-bottom:36px; font-weight:600;
+}
+.sec-title .sub {
+  font-size:16px; color:var(--mid); margin-left:12px;
+  font-family:'Noto Sans JP',sans-serif; font-weight:300;
+}
+.sec-title.light-txt { color:var(--paper); }
+.sec-title.light-txt .sub { color:#7a8fa0; }
+
+/* ── PAIN GRID ── */
+.pain-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+.pain-card {
+  padding:28px 24px;
+  background:#1a1a1a;
+  border-left:3px solid var(--daichi);
+}
+.pain-icon { font-size:26px; margin-bottom:12px; }
+.pain-heading { font-weight:700; font-size:13px; margin-bottom:8px; color:var(--paper); }
+.pain-body { font-size:12px; color:#888; line-height:1.9; }
+
+/* ── THREE PARTY ROLES ── */
+.role-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:0; border:1px solid var(--rule); }
+.role-card { padding:32px 28px; border-right:1px solid var(--rule); }
+.role-card:last-child { border-right:none; }
+.role-tag {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:9px; letter-spacing:.25em; text-transform:uppercase;
+  padding:3px 10px; display:inline-block; margin-bottom:16px; border-radius:2px;
+}
+.tag-daiwa { background:var(--daiwa); color:#fff; }
+.tag-worlding { background:var(--worlding); color:#fff; }
+.tag-daichi { background:var(--daichi); color:#fff; }
+.role-company { font-family:'Oswald',sans-serif; font-size:22px; font-weight:600; margin-bottom:4px; }
+.role-title { font-size:12px; color:var(--mid); margin-bottom:16px; }
+.role-list { list-style:none; }
+.role-list li {
+  font-size:12px; color:var(--mid); line-height:1.9;
+  padding:5px 0; border-bottom:1px solid var(--rule);
+  display:flex; gap:8px;
+}
+.role-list li:last-child { border-bottom:none; }
+.role-list li::before { content:'▸'; color:var(--daichi); flex-shrink:0; margin-top:1px; }
+
+/* ── FLOW ── */
+.flow { display:flex; flex-direction:column; }
+.flow-step {
+  display:grid; grid-template-columns:64px 1fr;
+  gap:20px; position:relative;
+}
+.flow-step:not(:last-child)::after {
+  content:''; position:absolute;
+  left:31px; top:56px; bottom:0;
+  width:2px; background:var(--rule); z-index:0;
+}
+.flow-num {
+  width:52px; height:52px; border-radius:50%;
+  background:var(--ink); color:var(--paper);
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Oswald',sans-serif; font-size:20px;
+  flex-shrink:0; border:2px solid var(--rule);
+  position:relative; z-index:1; margin-top:4px;
+}
+.flow-step.key .flow-num { background:var(--daichi); border-color:var(--daichi); }
+.flow-step.daiwa .flow-num { background:var(--daiwa); border-color:var(--daiwa); }
+.flow-step.daichi .flow-num { background:var(--daichi); border-color:var(--daichi); }
+.flow-body { padding-bottom:40px; }
+.flow-head { font-weight:700; font-size:14px; margin-bottom:6px; }
+.flow-desc { font-size:12px; color:var(--mid); line-height:1.9; }
+.flow-party {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:9px; letter-spacing:.15em; text-transform:uppercase;
+  padding:2px 10px; margin-top:8px; margin-right:4px;
+  display:inline-block; border-radius:2px;
+}
+.fp-daiwa { background:var(--daiwa); color:#fff; }
+.fp-worlding { background:var(--worlding); color:#fff; }
+.fp-daichi { background:var(--daichi); color:#fff; }
+.fp-all { background:#444; color:#fff; }
+
+/* ── NUMBERS BAND ── */
+.numbers-band {
+  display:grid; grid-template-columns:repeat(4,1fr);
+  gap:1px; background:var(--rule);
+  border:1px solid var(--rule); margin:16px 0;
+}
+.num-cell { background:var(--paper); padding:28px 20px; }
+.num-cell.dark-cell { background:var(--ink); }
+.num-cell.steel-cell { background:var(--steel); }
+.num-label {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px; letter-spacing:.1em; color:var(--mid);
+  text-transform:uppercase; margin-bottom:8px; line-height:1.5;
+}
+.num-cell.dark-cell .num-label { color:#666; }
+.num-cell.steel-cell .num-label { color:#7a8fa0; }
+.num-val { font-family:'Oswald',sans-serif; font-size:34px; line-height:1; color:var(--ink); font-weight:600; }
+.num-cell.dark-cell .num-val,
+.num-cell.steel-cell .num-val { color:var(--paper); }
+.num-val.accent { color:var(--daichi); }
+.num-val.green { color:var(--green); }
+.num-val.gold { color:var(--gold); }
+.num-note { font-size:11px; color:var(--mid); margin-top:6px; line-height:1.6; }
+.num-cell.dark-cell .num-note,
+.num-cell.steel-cell .num-note { color:#666; }
+
+/* ── FORMULA BOX ── */
+.formula-box {
+  background:var(--ink); color:var(--paper);
+  padding:28px 32px;
+  border-left:4px solid var(--gold);
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px; line-height:2.3; margin:16px 0;
+}
+.formula-box .comment { color:#444; }
+.formula-box .result { color:var(--gold); font-size:13px; }
+.formula-box .party-daiwa { color:#6b9fd4; }
+.formula-box .party-worlding { color:#5aab7a; }
+.formula-box .party-daichi { color:#6bcf9a; }
+
+/* ── DISTRIBUTION TABLE ── */
+.dist-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:0; border:1px solid var(--rule); margin:20px 0;
+}
+.dist-card { padding:28px 24px; border-right:1px solid var(--rule); }
+.dist-card:last-child { border-right:none; }
+.dist-header {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px; letter-spacing:.15em; text-transform:uppercase;
+  padding:6px 12px; margin-bottom:16px; border-radius:2px;
+  display:inline-block;
+}
+.dist-company { font-family:'Oswald',sans-serif; font-size:20px; font-weight:600; margin-bottom:4px; }
+.dist-role-label { font-size:11px; color:var(--mid); margin-bottom:16px; }
+.dist-item {
+  display:flex; justify-content:space-between;
+  padding:6px 0; border-bottom:1px solid var(--rule);
+  font-size:12px;
+}
+.dist-item:last-child { border-bottom:none; }
+.dist-item .di-label { color:var(--mid); }
+.dist-item .di-val { font-family:'IBM Plex Mono',monospace; font-weight:500; }
+.dist-total {
+  margin-top:12px; padding-top:12px;
+  border-top:2px solid;
+  display:flex; justify-content:space-between; align-items:baseline;
+}
+.dist-total .dt-label { font-weight:700; font-size:13px; }
+.dist-total .dt-val { font-family:'Oswald',sans-serif; font-size:24px; font-weight:600; }
+
+/* ── DATA TABLE ── */
+.data-table { width:100%; border-collapse:collapse; font-size:12px; }
+.data-table th {
+  background:var(--steel); color:var(--paper);
+  padding:10px 14px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px; letter-spacing:.1em; text-transform:uppercase;
+  text-align:left; font-weight:400;
+}
+.data-table td { padding:11px 14px; border-bottom:1px solid var(--rule); vertical-align:top; }
+.data-table tr:last-child td { border-bottom:none; }
+.data-table tr.total-row td { background:var(--light); font-weight:700; }
+.data-table tr.highlight-row td { background:#f0f8f0; }
+.data-table tr.profit-row td { background:#fff9e6; }
+.right { text-align:right; font-family:'IBM Plex Mono',monospace; }
+.green-text { color:var(--green); font-weight:700; }
+.red-text { color:var(--daichi); font-weight:700; }
+.gold-text { color:var(--gold); font-weight:700; }
+.blue-text { color:var(--daiwa); font-weight:700; }
+
+/* ── WIN-WIN TABLE ── */
+.winwin-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+.winwin-card {
+  padding:28px 24px;
+  border:1px solid var(--rule);
+  background:var(--paper);
+  position:relative;
+}
+.winwin-card.wc-daiwa { border-top:4px solid var(--daiwa); }
+.winwin-card.wc-worlding { border-top:4px solid var(--worlding); }
+.winwin-card.wc-daichi { border-top:4px solid var(--daichi); }
+.ww-eyebrow {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:9px; letter-spacing:.2em; text-transform:uppercase;
+  margin-bottom:10px;
+}
+.wc-daiwa .ww-eyebrow { color:var(--daiwa); }
+.wc-worlding .ww-eyebrow { color:var(--worlding); }
+.wc-daichi .ww-eyebrow { color:var(--daichi); }
+.ww-company { font-family:'Oswald',sans-serif; font-size:18px; font-weight:600; margin-bottom:4px; }
+.ww-tagline { font-size:11px; color:var(--mid); margin-bottom:20px; padding-bottom:16px; border-bottom:1px solid var(--rule); }
+.ww-list { list-style:none; }
+.ww-list li { font-size:12px; color:var(--mid); line-height:1.9; padding:5px 0; display:flex; gap:8px; }
+.wc-daiwa .ww-list li::before { content:'✓'; color:var(--daiwa); font-weight:700; }
+.wc-worlding .ww-list li::before { content:'✓'; color:var(--worlding); font-weight:700; }
+.wc-daichi .ww-list li::before { content:'✓'; color:var(--daichi); font-weight:700; }
+
+/* ── STEP GRID ── */
+.step-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:0; }
+.step-card { padding:28px 24px; border-right:1px solid rgba(255,255,255,.1); }
+.step-card:last-child { border-right:none; }
+.step-num {
+  font-family:'Oswald',sans-serif; font-size:48px; font-weight:700;
+  color:rgba(255,255,255,.1); line-height:1; margin-bottom:8px;
+}
+.step-label {
+  font-family:'IBM Plex Mono',monospace;
+  font-size:9px; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--gold); margin-bottom:12px;
+}
+.step-heading { font-weight:700; font-size:14px; color:var(--paper); margin-bottom:10px; }
+.step-body { font-size:12px; color:#888; line-height:1.9; }
+
+/* ── NOTE BOX ── */
+.note-box {
+  margin-top:20px; padding:16px 20px;
+  background:#fff9e6; border-left:3px solid var(--gold);
+  font-size:12px; color:var(--mid); line-height:1.9;
+}
+.info-box {
+  margin-top:20px; padding:16px 20px;
+  background:#eef4fb; border-left:3px solid var(--daiwa);
+  font-size:12px; color:var(--mid); line-height:1.9;
+}
+
+/* ── DIVIDER LABEL ── */
+.divider-label {
+  display:flex; align-items:center; gap:16px;
+  margin:32px 0 20px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--mid);
+}
+.divider-label::before,
+.divider-label::after {
+  content:''; flex:1; height:1px; background:var(--rule);
+}
+
+/* ── FOOTER ── */
+.footer {
+  background:var(--ink); color:#444;
+  padding:40px 88px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px; letter-spacing:.1em;
+  display:flex; justify-content:space-between; align-items:center;
+}
+.footer-logo {
+  font-family:'Oswald',sans-serif;
+  font-size:13px; color:#666; letter-spacing:.1em; line-height:1.6;
+}
+.footer-logo span { color:var(--paper); }
+
+/* ── RESPONSIVE ── */
+@media (max-width:768px) {
+  .cover, .section { padding:48px 24px; }
+  .pain-grid, .role-grid, .winwin-grid, .dist-grid { grid-template-columns:1fr; }
+  .numbers-band { grid-template-columns:1fr 1fr; }
+  .step-grid { grid-template-columns:1fr 1fr; }
+  .cover-title { font-size:48px; }
+}
+</style>
+</head>
+<body class="lang-ja">
+
+<!-- ══ LANG BAR ══ -->
+<div class="lang-bar">
+  <button class="lang-btn active" id="btn-ja" onclick="setLang('ja')">JP</button>
+  <div class="lang-divider"></div>
+  <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+</div>
+
+<!-- ══ COVER ══ -->
+<div class="cover">
+  <div class="cover-chip">Confidential — For Discussion Only — 2026</div>
+  <div class="cover-eyebrow">
+    <span class="t ja">工作機械 海外輸出スキーム提案書</span>
+    <span class="t en">Industrial Machinery Export Scheme Proposal</span>
+  </div>
+  <div class="cover-title">
+    MACHINERY<br>
+    <span class="accent">EXPORT</span><br>
+    <span class="thin">SCHEME</span>
+  </div>
+  <div class="cover-rule"></div>
+  <div class="cover-sub">
+    <span class="tb ja">
+      <strong>大和機械貿易</strong>の在庫機械を、<strong>WOLRDing</strong>が買付・輸出実務を担い、<br>
+      <strong>ダイチトレード</strong>のグローバル販売チャネルで海外販売する。<br>
+      消費税還付・販売益を３社で適正配分する、<strong>ALL-WINスキーム</strong>の提案。
+    </span>
+    <span class="tb en">
+      <strong>Yamato Kikai Boeki</strong> supplies inventory. <strong>WOLRDing</strong> handles procurement &amp; export operations.<br>
+      <strong>Daichi Trade</strong> drives overseas sales through its global channels.<br>
+      A <strong>ALL-WIN Model</strong> distributing consumption tax refunds and sales profit equitably across all three parties.
+    </span>
+  </div>
+  <div class="party-badges">
+    <div class="party-badge pb-daiwa">
+      <span class="role">
+        <span class="t ja">在庫提供</span>
+        <span class="t en">Inventory</span>
+      </span>
+      <span class="name">大和機械貿易</span>
+    </div>
+    <div class="pb-sep"></div>
+    <div class="party-badge pb-worlding">
+      <span class="role">
+        <span class="t ja">買付・輸出実務</span>
+        <span class="t en">Procurement &amp; Export</span>
+      </span>
+      <span class="name">WOLRDing</span>
+    </div>
+    <div class="pb-sep"></div>
+    <div class="party-badge pb-daichi">
+      <span class="role">
+        <span class="t ja">海外販売</span>
+        <span class="t en">Overseas Sales</span>
+      </span>
+      <span class="name">ダイチトレード</span>
+    </div>
+  </div>
+  <div class="cover-meta">
+    <div>
+      <strong><span class="t ja">提案元</span><span class="t en">Proposed by</span></strong>
+      WOLRDing Co., Ltd.
+    </div>
+    <div>
+      <strong><span class="t ja">対象商品</span><span class="t en">Product</span></strong>
+      <span class="t ja">工作機械（中古・新品）</span>
+      <span class="t en">Industrial / Machine Tools</span>
+    </div>
+    <div>
+      <strong><span class="t ja">参考単価</span><span class="t en">Reference Price</span></strong>
+      ¥10,000,000 + Tax
+    </div>
+    <div>
+      <strong><span class="t ja">作成日</span><span class="t en">Date</span></strong>
+      2026.05
+    </div>
+  </div>
+</div>
+
+<!-- ══ 01 BACKGROUND ══ -->
+<div class="section dark">
+  <div class="sec-eyebrow">01 / Background</div>
+  <div class="sec-title light-txt">
+    <span class="tb ja">このビジネスが生まれる<br>3つの構造的背景</span>
+    <span class="tb en">Three Structural Drivers<br>Behind This Opportunity</span>
+  </div>
+  <div class="pain-grid">
+    <div class="pain-card">
+      <div class="pain-icon">🏭</div>
+      <div class="pain-heading">
+        <span class="t ja">日本の工作機械：海外需要 vs 国内流動性</span>
+        <span class="t en">Japanese Machine Tools: Global Demand vs. Domestic Liquidity</span>
+      </div>
+      <div class="pain-body">
+        <span class="tb ja">日本製工作機械は東南アジア・中東・アフリカ市場で高品質・信頼性から需要が高い。一方、国内では中古機械の流動性が限定的で、保有コスト（保管・維持費）が収益を圧迫する構造が続く。</span>
+        <span class="tb en">Japanese industrial machinery commands strong demand in Southeast Asia, the Middle East, and Africa, valued for quality and reliability. Domestically, secondary market liquidity is limited, and holding costs—storage and maintenance—continue to erode margins for inventory holders.</span>
+      </div>
+    </div>
+    <div class="pain-card">
+      <div class="pain-icon">💡</div>
+      <div class="pain-heading">
+        <span class="t ja">輸出によって活用できる消費税還付という財源</span>
+        <span class="t en">Untapped Value: Consumption Tax Export Refund</span>
+      </div>
+      <div class="pain-body">
+        <span class="tb ja">輸出取引において、仕入れ時に支払った消費税（10%）は輸出名義人が全額還付を受ける。単独取引では還付を享受するのが輸出者のみだが、スキーム化することで３社が恩恵を受ける財源に転換できる。</span>
+        <span class="tb en">In export transactions, the 10% consumption tax paid at procurement is fully refunded to the registered exporter. In a standard deal, only the exporter benefits. This scheme converts that refund into shared value distributed across all three parties.</span>
+      </div>
+    </div>
+    <div class="pain-card">
+      <div class="pain-icon">🌐</div>
+      <div class="pain-heading">
+        <span class="t ja">販売チャネルの分断：在庫と顧客が繋がらない</span>
+        <span class="t en">Disconnected Value Chain: Inventory and Buyers Not Linked</span>
+      </div>
+      <div class="pain-body">
+        <span class="tb ja">在庫を持つ事業者（大和機械貿易）と海外顧客へのアクセスを持つ事業者（ダイチトレード）が別々に存在し、輸出実務を担う中間機能（WOLRDing）が繋ぎ役となることで、３者が補完関係を形成する。</span>
+        <span class="tb en">The party holding inventory (Yamato Kikai Boeki) and the party with overseas buyer access (Daichi Trade) operate independently. WOLRDing serves as the operational bridge—creating a fully complementary three-party value chain.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 02 ROLES ══ -->
+<div class="section light">
+  <div class="sec-eyebrow">02 / Party Roles</div>
+  <div class="sec-title">
+    <span class="tb ja">３社の役割分担</span>
+    <span class="tb en">Role Distribution Across Three Parties</span>
+  </div>
+  <div class="role-grid">
+    <div class="role-card">
+      <span class="role-tag tag-daiwa">
+        <span class="t ja">在庫提供者</span>
+        <span class="t en">Inventory Provider</span>
+      </span>
+      <div class="role-company">大和機械貿易</div>
+      <div class="role-title">
+        <span class="t ja">機械在庫の供給元</span>
+        <span class="t en">Yamato Kikai Boeki — Machine Inventory Supplier</span>
+      </div>
+      <ul class="role-list">
+        <li>
+          <span class="tb ja">工作機械在庫の提供（査定価格での売却）</span>
+          <span class="tb en">Supply of machine tool inventory at agreed valuation price</span>
+        </li>
+        <li>
+          <span class="tb ja">機械仕様・整備状況・付属品情報の提供</span>
+          <span class="tb en">Provision of machine specs, condition reports, and accessory details</span>
+        </li>
+        <li>
+          <span class="tb ja">引渡し・搬出への協力</span>
+          <span class="tb en">Cooperation for machine handover and removal</span>
+        </li>
+        <li>
+          <span class="tb ja">在庫情報の優先共有（継続的な関係構築）</span>
+          <span class="tb en">Priority sharing of upcoming inventory (ongoing relationship)</span>
+        </li>
+      </ul>
+    </div>
+    <div class="role-card">
+      <span class="role-tag tag-worlding">
+        <span class="t ja">輸出実務担当</span>
+        <span class="t en">Export Operations</span>
+      </span>
+      <div class="role-company">WOLRDing</div>
+      <div class="role-title">
+        <span class="t ja">買付・通関・ロジスティクス一括担当</span>
+        <span class="t en">Procurement, Customs, and Full Logistics</span>
+      </div>
+      <ul class="role-list">
+        <li>
+          <span class="tb ja">大和機械貿易からの機械買付（WOLRDing名義）</span>
+          <span class="tb en">Machine purchase from Yamato Kikai Boeki (WOLRDing entity)</span>
+        </li>
+        <li>
+          <span class="tb ja">輸出通関・B/L取得・書類管理</span>
+          <span class="tb en">Export customs, B/L acquisition, and document management</span>
+        </li>
+        <li>
+          <span class="tb ja">梱包・バンニング・海上輸送手配</span>
+          <span class="tb en">Packing, vanning, and sea freight arrangement</span>
+        </li>
+        <li>
+          <span class="tb ja">消費税還付申請・受領・精算管理</span>
+          <span class="tb en">Consumption tax refund filing, receipt, and settlement management</span>
+        </li>
+        <li>
+          <span class="tb ja">３社間の資金フロー・精算管理</span>
+          <span class="tb en">Inter-party cash flow and financial settlement management</span>
+        </li>
+      </ul>
+    </div>
+    <div class="role-card">
+      <span class="role-tag tag-daichi">
+        <span class="t ja">海外販売担当</span>
+        <span class="t en">Overseas Sales</span>
+      </span>
+      <div class="role-company">ダイチトレード</div>
+      <div class="role-title">
+        <span class="t ja">グローバル販売チャネルの活用</span>
+        <span class="t en">Daichi Trade — Global Sales Channel Activation</span>
+      </div>
+      <ul class="role-list">
+        <li>
+          <span class="tb ja">海外バイヤー・エージェントへの提案・販売</span>
+          <span class="tb en">Proposal and sales to overseas buyers and agents</span>
+        </li>
+        <li>
+          <span class="tb ja">現地市場の価格調査・需要把握</span>
+          <span class="tb en">Local market price research and demand assessment</span>
+        </li>
+        <li>
+          <span class="tb ja">販売価格交渉・契約締結</span>
+          <span class="tb en">Sales price negotiation and contract execution</span>
+        </li>
+        <li>
+          <span class="tb ja">アフターサポート・顧客関係管理</span>
+          <span class="tb en">After-sales support and customer relationship management</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <div class="info-box">
+    <span class="tb ja">
+      <strong>スキームの核心：</strong>大和機械貿易は機械を売却し「保管コスト消滅＋利益配分」を得る。WOLRDingは資金提供と輸出実務機能を提供し「利益配分」を得る。ダイチトレードは実荷主として輸出を主導し「販売益＋消費税還付の配分」を得る。３社が各自の強みのみを提供し、ALL-WINを実現するスキーム。
+    </span>
+    <span class="tb en">
+      <strong>Core logic:</strong> Yamato Kikai Boeki sells machines and receives "zero inventory risk + profit share." WOLRDing manages export operations and earns "fees + tax refund." Daichi Trade provides its sales channel and receives "a share of sales profit." Each party contributes only its core strength; risk and reward are rationally shared.
+    </span>
+  </div>
+</div>
+
+<!-- ══ 03 FLOW ══ -->
+<div class="section tinted">
+  <div class="sec-eyebrow">03 / Transaction Flow</div>
+  <div class="sec-title">
+    <span class="tb ja">取引フロー（ステップ別）</span>
+    <span class="tb en">Transaction Flow — Step by Step</span>
+  </div>
+  <div class="flow">
+
+    <div class="flow-step daiwa">
+      <div class="flow-num">1</div>
+      <div class="flow-body">
+        <div class="flow-head">
+          <span class="t ja">案件組成：対象機械の選定・査定合意</span>
+          <span class="t en">Deal Origination: Machine Selection & Valuation Agreement</span>
+        </div>
+        <div class="flow-desc">
+          <span class="tb ja">ダイチトレードが海外市場の需要情報を提供。大和機械貿易が対象在庫機械をリストアップし、WOLRDingが査定・仕入れ価格を合意。３社が案件参加に合意した時点で取引が開始される。</span>
+          <span class="tb en">Daichi Trade provides overseas market demand intelligence. Yamato Kikai Boeki lists target machine inventory. WOLRDing agrees on valuation and procurement price. The deal commences once all three parties confirm participation.</span>
+        </div>
+        <span class="flow-party fp-all">
+          <span class="t ja">３社合意</span>
+          <span class="t en">All 3 parties</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="flow-step fs-world">
+      <div class="flow-num">2</div>
+      <div class="flow-body">
+        <div class="flow-head">
+          <span class="t ja">WOLRDingが資金を提供し大和機械貿易から仕入れ。ダイチトレードが実荷主として国内取得</span>
+          <span class="t en">WOLRDing Funds Procurement from Yamato. Daichi Trade Takes as Actual Cargo Owner</span>
+        </div>
+        <div class="flow-desc">
+          <span class="tb ja">WOLRDingが資金を用意し、大和機械貿易に対して税込価格（例：¥11,000,000）を支払い機械を仕入れる。その後ダイチトレードに国内販売する形で機械を引き渡し、ダイチトレードが実荷主（Actual Shipper）となる。消費税還付の受領権はダイチトレードに帰属する。</span>
+          <span class="tb en">WOLRDing provides the capital and pays Yamato Kikai Boeki the tax-inclusive amount (e.g., ¥11,000,000). The machine is then transferred to Daichi Trade via domestic sale, making Daichi Trade the actual cargo owner (actual shipper). Consumption tax refund entitlement is therefore attributed to Daichi Trade.</span>
+        </div>
+        <span class="flow-party fp-worlding">WOLRDing 資金提供</span>
+        <span class="flow-party fp-daiwa">大和機械貿易 → WOLRDing → ダイチトレード</span>
+        <span class="flow-party fp-daichi">ダイチトレード 実荷主</span>
+      </div>
+    </div>
+
+    <div class="flow-step fs-world">
+      <div class="flow-num">3</div>
+      <div class="flow-body">
+        <div class="flow-head">
+          <span class="t ja">梱包・輸送・バンニング・輸出通関・B/L取得</span>
+          <span class="t en">Packing, Transport, Vanning, Export Customs & B/L</span>
+        </div>
+        <div class="flow-desc">
+          <span class="tb ja">WOLRDingが梱包仕様の決定、搬出・港湾輸送・バンニング（クレート木箱梱包を含む）・海上フレイトを手配。輸出通関・B/L取得・書類管理はWOLRDingが主担当として行うが、ダイチトレードが自社で完結させることも可能。輸出申告はダイチトレード名義で行い、消費税還付申請の根拠書類を確保する。</span>
+          <span class="tb en">WOLRDing handles packing specifications, removal, port transport, vanning (including crating), and sea freight. Export customs, B/L acquisition, and document management are primarily handled by WOLRDing, though Daichi Trade can independently manage these as well. Export declaration is filed under Daichi Trade's name, securing documentation for the consumption tax refund claim.</span>
+        </div>
+        <span class="flow-party fp-worlding">WOLRDing 主担当</span>
+        <span class="flow-party fp-daichi">ダイチトレード 輸出名義・完結も可</span>
+      </div>
+    </div>
+
+    <div class="flow-step daichi">
+      <div class="flow-num">4</div>
+      <div class="flow-body">
+        <div class="flow-head">
+          <span class="t ja">ダイチトレード経由で海外バイヤーへ販売</span>
+          <span class="t en">Daichi Trade Executes Overseas Sale to Buyer</span>
+        </div>
+        <div class="flow-desc">
+          <span class="tb ja">ダイチトレードが既存の海外販売チャネル（バイヤー・代理店・商社ネットワーク）を通じて機械を販売。販売価格（例：¥14,000,000以上）が確定した時点で、最終利益計算が可能になる。バイヤーへの書類提供・アフターサポートもダイチトレードが担う。</span>
+          <span class="tb en">Daichi Trade sells the machine through its overseas buyer and agent network. Once the final sale price (e.g., ¥14,000,000+) is confirmed, the profit calculation is finalized. Daichi Trade also manages document delivery and after-sales support to the buyer.</span>
+        </div>
+        <span class="flow-party fp-daichi">ダイチトレード 販売担当</span>
+      </div>
+    </div>
+
+    <div class="flow-step key">
+      <div class="flow-num">5</div>
+      <div class="flow-body">
+        <div class="flow-head">
+          <span class="t ja">精算：消費税還付＋販売益を３社で配分</span>
+          <span class="t en">Settlement: Consumption Tax Refund + Sales Profit Distributed to 3 Parties</span>
+        </div>
+        <div class="flow-desc">
+          <span class="tb ja">WOLRDingが受領した消費税還付（¥1,000,000）と、販売益（販売価格 − 仕入れ・諸費用）を合計した「総利益プール」を、事前合意の配分率に従い３社へ分配。WOLRDingが幹事として精算書を発行し、各社への送金を実施。</span>
+          <span class="tb en">WOLRDing receives the consumption tax refund (¥1,000,000) and adds it to the sales margin (sale price minus procurement and all costs) to form the "total profit pool." This is distributed to all three parties per the pre-agreed allocation ratios. WOLRDing, as lead entity, issues the settlement statement and remits to each party.</span>
+        </div>
+        <span class="flow-party fp-all">
+          <span class="t ja">３社へ配分</span>
+          <span class="t en">Distributed to all 3</span>
+        </span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ 04 NUMBERS ══ -->
+<div class="section light">
+  <div class="sec-eyebrow">04 / Cost Structure & Profit Model</div>
+  <div class="sec-title">
+    <span class="tb ja">コスト構造と利益モデル<span class="sub">参考例：機械代 ¥10,000,000＋税10%</span></span>
+    <span class="tb en">Cost Structure & Profit Model<span class="sub">Example: Machine ¥10,000,000 + 10% Tax</span></span>
+  </div>
+
+  <div class="numbers-band">
+    <div class="num-cell">
+      <div class="num-label">
+        <span class="t ja">機械仕入価格（税抜）</span>
+        <span class="t en">Machine Cost (Excl. Tax)</span>
+      </div>
+      <div class="num-val">¥10.0M</div>
+      <div class="num-note">
+        <span class="t ja">大和機械貿易との合意価格</span>
+        <span class="t en">Agreed price with Yamato Kikai Boeki</span>
+      </div>
+    </div>
+    <div class="num-cell">
+      <div class="num-label">
+        <span class="t ja">消費税（10%）</span>
+        <span class="t en">Consumption Tax (10%)</span>
+      </div>
+      <div class="num-val accent">¥1.0M</div>
+      <div class="num-note">
+        <span class="t ja">輸出後にWOLRDingが全額還付受領</span>
+        <span class="t en">WOLRDing receives full refund upon export</span>
+      </div>
+    </div>
+    <div class="num-cell dark-cell">
+      <div class="num-label">
+        <span class="t ja">諸費用合計（概算）</span>
+        <span class="t en">Total Operating Costs (Estimate)</span>
+      </div>
+      <div class="num-val accent">¥0.8M</div>
+      <div class="num-note">
+        <span class="t ja">梱包・輸送・通関・海上運賃 等</span>
+        <span class="t en">Packing, transport, customs, sea freight etc.</span>
+      </div>
+    </div>
+    <div class="num-cell dark-cell">
+      <div class="num-label">
+        <span class="t ja">想定販売価格</span>
+        <span class="t en">Target Sale Price (Overseas)</span>
+      </div>
+      <div class="num-val green">¥14.0M</div>
+      <div class="num-note">
+        <span class="t ja">ダイチトレード海外販売価格（目標値）</span>
+        <span class="t en">Target overseas sale price via Daichi Trade</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="formula-box">
+    <div class="comment">── 利益プール算定ロジック（参考例）────────────────────────────────────</div>
+    <div>
+      <span class="t ja">仕入れ総額（税込）　= ¥10,000,000 + ¥1,000,000　= <strong>¥11,000,000</strong></span>
+      <span class="t en">Total procurement (incl. tax) = ¥10,000,000 + ¥1,000,000 = <strong>¥11,000,000</strong></span>
+    </div>
+    <div>
+      <span class="t ja">諸費用（梱包・輸送・通関・運賃）　　　　　　　　　= <strong>¥800,000</strong>（概算）</span>
+      <span class="t en">Operating costs (packing / transport / customs / freight)　= <strong>¥800,000</strong> (est.)</span>
+    </div>
+    <div>
+      <span class="t ja">消費税還付　　　　　= 仕入税額 × 100%　= ¥1,000,000 × 100%　= <strong class="party-worlding">+¥1,000,000</strong>（WOLRDing受領）</span>
+      <span class="t en">Tax refund　= Purchased tax × 100% = ¥1,000,000 × 100% = <strong class="party-worlding">+¥1,000,000</strong> (received by WOLRDing)</span>
+    </div>
+    <div>&nbsp;</div>
+    <div>
+      <span class="t ja">販売益　= 販売価格 − 仕入（税抜）− 諸費用　= ¥14,000,000 − ¥10,000,000 − ¥800,000　= <strong>¥3,200,000</strong></span>
+      <span class="t en">Sales margin = Sale price − machine cost (excl.tax) − costs = ¥14,000,000 − ¥10,000,000 − ¥800,000 = <strong>¥3,200,000</strong></span>
+    </div>
+    <div>&nbsp;</div>
+    <div class="result">
+      <span class="t ja">総利益プール　= 販売益 ¥3,200,000 ＋ 消費税還付 ¥1,000,000　= <strong>¥4,200,000</strong>（３社配分対象）</span>
+      <span class="t en">Total Profit Pool = Sales margin ¥3,200,000 + Tax refund ¥1,000,000 = <strong>¥4,200,000</strong> (for distribution to 3 parties)</span>
+    </div>
+  </div>
+
+  <table class="data-table" style="margin-top:24px;">
+    <thead>
+      <tr>
+        <th><span class="t ja">項目</span><span class="t en">Item</span></th>
+        <th><span class="t ja">内容</span><span class="t en">Details</span></th>
+        <th class="right"><span class="t ja">金額</span><span class="t en">Amount</span></th>
+        <th><span class="t ja">備考</span><span class="t en">Notes</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="t ja">機械仕入代金（税込）</span><span class="t en">Machine cost incl. tax</span></td>
+        <td><span class="t ja">WOLRDingが大和機械貿易へ支払い</span><span class="t en">WOLRDing pays Yamato Kikai Boeki</span></td>
+        <td class="right">¥11,000,000</td>
+        <td><span class="t ja">WOLRDingが立替（資金調達は別途協議）</span><span class="t en">WOLRDing advances payment</span></td>
+      </tr>
+      <tr>
+        <td><span class="t ja">梱包・搬出費</span><span class="t en">Packing & removal</span></td>
+        <td><span class="t ja">クレート梱包・フォークリフト作業</span><span class="t en">Crating and forklift operations</span></td>
+        <td class="right">¥200,000</td>
+        <td><span class="t ja">機械規模による（概算）</span><span class="t en">Varies by machine size (estimate)</span></td>
+      </tr>
+      <tr>
+        <td><span class="t ja">国内輸送費（倉庫→港湾）</span><span class="t en">Domestic transport to port</span></td>
+        <td><span class="t ja">トレーラー・フラットベッド輸送</span><span class="t en">Trailer / flatbed transport</span></td>
+        <td class="right">¥150,000</td>
+        <td><span class="t ja">距離による（概算）</span><span class="t en">Varies by distance (estimate)</span></td>
+      </tr>
+      <tr>
+        <td><span class="t ja">輸出通関費・B/L費用</span><span class="t en">Export customs & B/L</span></td>
+        <td><span class="t ja">通関業者手数料・書類費用</span><span class="t en">Customs agent fees and documentation</span></td>
+        <td class="right">¥80,000</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><span class="t ja">海上運賃（FCL/LCL）</span><span class="t en">Sea freight (FCL/LCL)</span></td>
+        <td><span class="t ja">仕向地・機械サイズによる</span><span class="t en">Varies by destination and machine size</span></td>
+        <td class="right">¥350,000</td>
+        <td><span class="t ja">概算。正式見積もりにて確定</span><span class="t en">Estimate. To be finalized with formal quote</span></td>
+      </tr>
+      <tr class="total-row">
+        <td><strong><span class="t ja">総コスト合計</span><span class="t en">Total Cost</span></strong></td>
+        <td></td>
+        <td class="right"><strong>¥11,780,000</strong></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><span class="t ja">海外販売価格</span><span class="t en">Overseas sale price</span></td>
+        <td><span class="t ja">ダイチトレード経由</span><span class="t en">Via Daichi Trade overseas channel</span></td>
+        <td class="right green-text">¥14,000,000</td>
+        <td><span class="t ja">目標値（市場状況により変動）</span><span class="t en">Target (subject to market conditions)</span></td>
+      </tr>
+      <tr class="profit-row">
+        <td><span class="t ja">販売益</span><span class="t en">Sales margin</span></td>
+        <td><span class="t ja">販売価格 − 仕入（税抜）− 諸費用</span><span class="t en">Sale price − machine cost (excl.tax) − costs</span></td>
+        <td class="right gold-text">¥3,220,000</td>
+        <td></td>
+      </tr>
+      <tr class="profit-row">
+        <td><span class="t ja">消費税還付</span><span class="t en">Consumption tax refund</span></td>
+        <td><span class="t ja">WOLRDing受領後、スキーム内で配分</span><span class="t en">Received by WOLRDing, then distributed per scheme</span></td>
+        <td class="right gold-text">¥1,000,000</td>
+        <td><span class="t ja">輸出完了後3〜6ヶ月で還付</span><span class="t en">Refunded approx. 3–6 months post-export</span></td>
+      </tr>
+      <tr class="total-row">
+        <td><strong><span class="t ja">総利益プール（配分対象）</span><span class="t en">Total Profit Pool (for distribution)</span></strong></td>
+        <td></td>
+        <td class="right green-text"><strong>¥4,220,000</strong></td>
+        <td><span class="t ja">３社で配分協議</span><span class="t en">To be allocated across 3 parties</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ══ 05 DISTRIBUTION ══ -->
+<div class="section tinted">
+  <div class="sec-eyebrow">05 / Profit Distribution — Structure</div>
+  <div class="sec-title">
+    <span class="tb ja">利益配分の構造<span class="sub">配分率は３社協議で決定</span></span>
+    <span class="tb en">Profit Distribution Structure<span class="sub">Ratios to be agreed by all three parties</span></span>
+  </div>
+
+  <div class="role-grid" style="margin-top:8px;">
+    <div class="role-card rc-daiwa">
+      <span class="role-tag tag-daiwa"><span class="t ja">在庫供給・保管</span><span class="t en">Inventory &amp; Storage</span></span>
+      <div class="role-company">大和機械貿易</div>
+      <div class="role-title"><span class="t ja">担う役割と配分根拠</span><span class="t en">Roles &amp; Basis for Distribution</span></div>
+      <ul class="role-list">
+        <li><span class="tb ja">広範な在庫ネットワークから対象機械を供給</span><span class="tb en">Supply target machines from broad inventory network</span></li>
+        <li><span class="tb ja">輸出前の保管場所・ヤード確保・管理</span><span class="tb en">Secure and manage pre-export storage yards</span></li>
+        <li><span class="tb ja">機械仕様・整備状況・付属品情報の提供</span><span class="tb en">Provide machine specs, condition reports, accessory info</span></li>
+        <li><span class="tb ja">引渡し・搬出オペレーションへの協力</span><span class="tb en">Support machine handover and removal operations</span></li>
+      </ul>
+      <div style="margin-top:14px;padding:10px 12px;background:var(--light);font-size:11px;color:var(--mid);border-left:3px solid var(--daiwa);">
+        <span class="tb ja">配分対象：販売益 ＋ 消費税還付プール（３社協議で比率決定）</span>
+        <span class="tb en">Entitled to: Sales margin pool + Tax refund pool (ratio by negotiation)</span>
+      </div>
+    </div>
+    <div class="role-card rc-worlding">
+      <span class="role-tag tag-worlding"><span class="t ja">資金・通関・フレイト</span><span class="t en">Finance, Customs &amp; Freight</span></span>
+      <div class="role-company">WOLRDing</div>
+      <div class="role-title"><span class="t ja">担う役割と配分根拠</span><span class="t en">Roles &amp; Basis for Distribution</span></div>
+      <ul class="role-list">
+        <li><span class="tb ja">大和機械貿易への仕入れ代金の資金提供（立替決済）</span><span class="tb en">Provide procurement capital to Yamato Kikai Boeki (advance payment)</span></li>
+        <li><span class="tb ja">梱包・搬出・港湾輸送・バンニングの手配</span><span class="tb en">Arrange packing, removal, port transport, and vanning</span></li>
+        <li><span class="tb ja">輸出通関・B/L取得・書類管理（主担当）</span><span class="tb en">Export customs, B/L acquisition, document management (primary)</span></li>
+        <li><span class="tb ja">海上フレイト（FCL/LCL）の手配・管理</span><span class="tb en">Sea freight arrangement and management (FCL/LCL)</span></li>
+        <li><span class="tb ja">３社間の資金フロー・精算管理のサポート</span><span class="tb en">Support inter-party cash flow and financial settlement</span></li>
+      </ul>
+      <div style="margin-top:14px;padding:10px 12px;background:var(--light);font-size:11px;color:var(--mid);border-left:3px solid var(--worlding);">
+        <span class="tb ja">配分対象：販売益 ＋ 消費税還付プール（３社協議で比率決定）</span>
+        <span class="tb en">Entitled to: Sales margin pool + Tax refund pool (ratio by negotiation)</span>
+      </div>
+    </div>
+    <div class="role-card rc-daichi">
+      <span class="role-tag tag-daichi"><span class="t ja">輸出主体・海外販売</span><span class="t en">Export Lead &amp; Overseas Sales</span></span>
+      <div class="role-company">ダイチトレード</div>
+      <div class="role-title"><span class="t ja">担う役割と配分根拠</span><span class="t en">Roles &amp; Basis for Distribution</span></div>
+      <ul class="role-list">
+        <li><span class="tb ja">実荷主（Actual Shipper）として輸出申告を主導</span><span class="tb en">Lead export declaration as actual cargo owner (actual shipper)</span></li>
+        <li><span class="tb ja">消費税還付の受領（実荷主・輸出名義人として）</span><span class="tb en">Receive consumption tax refund as actual shipper and registered exporter</span></li>
+        <li><span class="tb ja">海外バイヤー・エージェントへの販売推進</span><span class="tb en">Drive sales to overseas buyers and agents</span></li>
+        <li><span class="tb ja">輸出通関・B/L取得・書類管理（自社完結も可）</span><span class="tb en">Export customs, B/L, document management (can be self-managed)</span></li>
+        <li><span class="tb ja">現地市場の価格調査・需要把握・販売価格交渉</span><span class="tb en">Local market research, demand assessment, price negotiation</span></li>
+      </ul>
+      <div style="margin-top:14px;padding:10px 12px;background:var(--light);font-size:11px;color:var(--mid);border-left:3px solid var(--daichi);">
+        <span class="tb ja">配分対象：販売益 ＋ 消費税還付プール（還付はダイチトレードが受領し合算）</span>
+        <span class="tb en">Entitled to: Sales margin pool + Tax refund (Daichi Trade receives refund, then pools for distribution)</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ══ 06 CALCULATOR ══ -->
+<div class="section light">
+  <div class="sec-eyebrow">06 / Profit Simulator</div>
+  <div class="sec-title">
+    <span class="tb ja">配分シミュレーター<span class="sub" style="font-size:15px;color:#7a8fa0;margin-left:12px;">数値を入力してリアルタイム試算</span></span>
+    <span class="tb en">Distribution Simulator<span class="sub" style="font-size:15px;color:#7a8fa0;margin-left:12px;">Adjust figures to model in real time</span></span>
+  </div>
+
+  <div style="background:#fff;border:1px solid var(--rule);border-radius:4px;padding:40px 44px;">
+    <div style="font-family:'Oswald',sans-serif;font-size:22px;font-weight:600;color:var(--ink);margin-bottom:6px;letter-spacing:.03em;">
+      <span class="t ja">利益配分シミュレーター</span>
+      <span class="t en">Profit Distribution Simulator</span>
+    </div>
+    <div style="font-size:12px;color:var(--mid);margin-bottom:28px;font-family:'IBM Plex Mono',monospace;">
+      <span class="t ja">— 仕入価格・販売価格・諸費用・配分比率を調整して各社の受取額を試算 —</span>
+      <span class="t en">— Adjust cost, sale price, expenses and ratios to model each party's share —</span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;">
+
+      <!-- INPUTS LEFT -->
+      <div style="display:flex;flex-direction:column;gap:18px;">
+
+        <div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:#666;margin-bottom:6px;">
+            <span class="t ja">機械仕入価格（税抜）</span><span class="t en">Machine Cost (Excl. Tax)</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--mid);">¥</span>
+            <input id="c-cost" type="text" value="10,000,000"
+              style="background:#f8f7f3;border:1px solid var(--rule);color:var(--ink);font-family:'IBM Plex Mono',monospace;font-size:15px;padding:10px 14px;border-radius:3px;flex:1;outline:none;text-align:right;" oninput="cCalc()" onblur="cFmtInput('c-cost')">
+          </div>
+        </div>
+
+        <div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:#666;margin-bottom:6px;">
+            <span class="t ja">海外販売価格</span><span class="t en">Overseas Sale Price</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--mid);">¥</span>
+            <input id="c-sale" type="text" value="14,000,000"
+              style="background:#f8f7f3;border:1px solid var(--rule);color:var(--ink);font-family:'IBM Plex Mono',monospace;font-size:15px;padding:10px 14px;border-radius:3px;flex:1;outline:none;text-align:right;" oninput="cCalc()" onblur="cFmtInput('c-sale')">
+          </div>
+        </div>
+
+        <div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:#666;margin-bottom:6px;">
+            <span class="t ja">諸費用合計（梱包・輸送・通関・フレイト）</span><span class="t en">Total Operating Costs</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--mid);">¥</span>
+            <input id="c-opex" type="text" value="800,000"
+              style="background:#f8f7f3;border:1px solid var(--rule);color:var(--ink);font-family:'IBM Plex Mono',monospace;font-size:15px;padding:10px 14px;border-radius:3px;flex:1;outline:none;text-align:right;" oninput="cCalc()" onblur="cFmtInput('c-opex')">
+          </div>
+        </div>
+
+        <!-- SLIDERS -->
+        <div style="border-top:1px solid #222;padding-top:18px;margin-top:4px;">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:#666;margin-bottom:16px;">
+            <span class="t ja">配分比率（スライダーで調整 — 自動で合計100%補正）</span>
+            <span class="t en">Allocation Ratios (auto-balanced to 100%)</span>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--mid);">大和機械貿易 <span style="background:var(--daiwa);color:#fff;font-size:9px;padding:1px 7px;border-radius:2px;">在庫</span></span>
+              <span id="sv-d" style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:var(--ink);">33%</span>
+            </div>
+            <input type="range" id="sl-d" min="0" max="100" value="33" oninput="cSync('d')"
+              style="width:100%;accent-color:var(--daiwa);cursor:pointer;height:6px;background:#e0ddd5;border-radius:3px;appearance:none;-webkit-appearance:none;outline:none;">
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--mid);">WOLRDing <span style="background:var(--worlding);color:#fff;font-size:9px;padding:1px 7px;border-radius:2px;">資金・物流</span></span>
+              <span id="sv-w" style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:var(--ink);">34%</span>
+            </div>
+            <input type="range" id="sl-w" min="0" max="100" value="34" oninput="cSync('w')"
+              style="width:100%;accent-color:var(--worlding);cursor:pointer;height:6px;background:#e0ddd5;border-radius:3px;appearance:none;-webkit-appearance:none;outline:none;">
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--mid);">ダイチトレード <span style="background:var(--daichi);color:#fff;font-size:9px;padding:1px 7px;border-radius:2px;">輸出・販売</span></span>
+              <span id="sv-c" style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:var(--ink);">33%</span>
+            </div>
+            <input type="range" id="sl-c" min="0" max="100" value="33" oninput="cSync('c')"
+              style="width:100%;accent-color:var(--daichi);cursor:pointer;height:6px;background:#e0ddd5;border-radius:3px;appearance:none;-webkit-appearance:none;outline:none;">
+          </div>
+
+          <div id="c-status" style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--worlding);margin-top:6px;">✓ 合計 100%</div>
+        </div>
+
+      </div><!-- /inputs -->
+
+      <!-- RESULTS RIGHT -->
+      <div style="background:var(--light);border:1px solid var(--rule);border-radius:3px;overflow:hidden;display:flex;flex-direction:column;">
+        <div style="padding:20px 24px;border-bottom:1px solid var(--rule);">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--mid);margin-bottom:6px;"><span class="t ja">総利益プール</span><span class="t en">Total Profit Pool</span></div>
+          <div id="r-pool" style="font-family:'Oswald',sans-serif;font-size:28px;font-weight:600;color:var(--gold);">¥4,200,000</div>
+          <div style="font-size:11px;color:var(--mid);margin-top:4px;"><span class="t ja">= 販売益 ＋ 消費税還付（仕入×10%）</span><span class="t en">= Sales margin + Tax refund (cost × 10%)</span></div>
+        </div>
+        <div style="padding:20px 24px;border-bottom:1px solid var(--rule);">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--mid);margin-bottom:6px;"><span class="t ja">販売益</span><span class="t en">Sales Margin</span></div>
+          <div id="r-margin" style="font-family:'Oswald',sans-serif;font-size:28px;font-weight:600;color:var(--worlding);">¥3,200,000</div>
+          <div style="font-size:11px;color:var(--mid);margin-top:4px;"><span class="t ja">= 販売価格 − 仕入（税抜）− 諸費用</span><span class="t en">= Sale price − cost (excl. tax) − expenses</span></div>
+        </div>
+        <div style="padding:20px 24px;border-bottom:1px solid var(--rule);">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--mid);margin-bottom:6px;"><span class="t ja">消費税還付（ダイチトレード受領）</span><span class="t en">Tax Refund (Daichi Trade)</span></div>
+          <div id="r-tax" style="font-family:'Oswald',sans-serif;font-size:28px;font-weight:600;color:var(--daichi);">¥1,000,000</div>
+          <div style="font-size:11px;color:var(--mid);margin-top:4px;"><span class="t ja">= 仕入価格（税抜）× 10%</span><span class="t en">= Machine cost (excl. tax) × 10%</span></div>
+        </div>
+        <div style="padding:16px 24px;background:var(--paper);flex:1;">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--mid);margin-bottom:10px;"><span class="t ja">配分比率バー</span><span class="t en">Allocation Bar</span></div>
+          <div id="r-bar" style="display:flex;height:14px;border-radius:3px;overflow:hidden;margin-bottom:8px;">
+            <div id="rb-d" style="background:var(--daiwa);   flex:33;transition:flex .3s;"></div>
+            <div id="rb-w" style="background:var(--worlding);flex:34;transition:flex .3s;"></div>
+            <div id="rb-c" style="background:var(--daichi);  flex:33;transition:flex .3s;"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:9px;margin-top:6px;">
+            <span id="bl-d" style="color:var(--daiwa);">大和 33%</span>
+            <span id="bl-w" style="color:var(--worlding);">WOLRDing 34%</span>
+            <span id="bl-c" style="color:var(--daichi);">ダイチ 33%</span>
+          </div>
+        </div>
+      </div><!-- /results -->
+
+    </div><!-- /grid -->
+
+    <!-- DISTRIBUTION CELLS -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:28px;border:1px solid var(--rule);">
+      <div style="padding:20px 18px;background:var(--light);border-right:1px solid var(--rule);">
+        <div style="font-family:'Oswald',sans-serif;font-size:14px;font-weight:600;color:var(--daiwa);margin-bottom:2px;">大和機械貿易</div>
+        <div style="font-size:10px;color:#555;font-family:'IBM Plex Mono',monospace;margin-bottom:12px;"><span class="t ja">在庫供給・保管</span><span class="t en">Inventory &amp; Storage</span></div>
+        <div id="dp-d" style="font-family:'Oswald',sans-serif;font-size:32px;font-weight:700;line-height:1;margin-bottom:4px;color:var(--daiwa);">33%</div>
+        <div id="dy-d" style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:500;color:var(--ink);">¥1,050,000</div>
+      </div>
+      <div style="padding:20px 18px;background:var(--light);border-right:1px solid var(--rule);">
+        <div style="font-family:'Oswald',sans-serif;font-size:14px;font-weight:600;color:var(--worlding);margin-bottom:2px;">WOLRDing</div>
+        <div style="font-size:10px;color:#555;font-family:'IBM Plex Mono',monospace;margin-bottom:12px;"><span class="t ja">資金・通関・フレイト</span><span class="t en">Finance, Customs &amp; Freight</span></div>
+        <div id="dp-w" style="font-family:'Oswald',sans-serif;font-size:32px;font-weight:700;line-height:1;margin-bottom:4px;color:var(--worlding);">34%</div>
+        <div id="dy-w" style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:500;color:var(--ink);">¥1,680,000</div>
+      </div>
+      <div style="padding:20px 18px;background:var(--light);">
+        <div style="font-family:'Oswald',sans-serif;font-size:14px;font-weight:600;color:var(--daichi);margin-bottom:2px;">ダイチトレード</div>
+        <div style="font-size:10px;color:#555;font-family:'IBM Plex Mono',monospace;margin-bottom:12px;"><span class="t ja">輸出主体・海外販売</span><span class="t en">Export Lead &amp; Sales</span></div>
+        <div id="dp-c" style="font-family:'Oswald',sans-serif;font-size:32px;font-weight:700;line-height:1;margin-bottom:4px;color:var(--daichi);">33%</div>
+        <div id="dy-c" style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:500;color:var(--ink);">¥1,470,000</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ 07 WIN-WIN ══ -->
+<div class="section light">
+  <div class="sec-eyebrow">07 / ALL-WIN Analysis</div>
+  <div class="sec-title">
+    <span class="tb ja">３社それぞれが得るメリット — ALL-WIN</span>
+    <span class="tb en">What Each Party Gains</span>
+  </div>
+  <div class="winwin-grid">
+    <div class="winwin-card wc-daiwa">
+      <div class="ww-eyebrow">
+        <span class="t ja">在庫提供者</span>
+        <span class="t en">Inventory Provider</span>
+      </div>
+      <div class="ww-company">大和機械貿易</div>
+      <div class="ww-tagline">
+        <span class="t ja">在庫資産の収益化・利益参加</span>
+        <span class="t en">Monetize Inventory Assets + Profit Participation</span>
+      </div>
+      <ul class="ww-list">
+        <li>
+          <span class="tb ja">長期保有している機械を査定価格で即座に現金化</span>
+          <span class="tb en">Convert long-held machinery to cash at agreed valuation</span>
+        </li>
+        <li>
+          <span class="tb ja">保管コスト・維持費の消滅（在庫リスクがWOLRDing・ダイチトレードに移転）</span>
+          <span class="tb en">Eliminate storage and maintenance costs (inventory risk transferred to WOLRDing and Daichi Trade)</span>
+        </li>
+        <li>
+          <span class="tb ja">販売益・消費税還付の配分参加により、単純売却より高い実質回収額を実現</span>
+          <span class="tb en">Share in sales margin and tax refund — superior net recovery vs. simple sale</span>
+        </li>
+        <li>
+          <span class="tb ja">継続的なパートナーシップにより在庫回転の定常化が期待できる</span>
+          <span class="tb en">Steady-state inventory liquidation through ongoing partnership</span>
+        </li>
+        <li>
+          <span class="tb ja">ダイチトレードとの業務提携により、海外販路へのアクセスを確保</span>
+          <span class="tb en">Access to overseas markets through business partnership with Daichi Trade</span>
+        </li>
+      </ul>
+    </div>
+    <div class="winwin-card wc-worlding">
+      <div class="ww-eyebrow">
+        <span class="t ja">輸出実務担当</span>
+        <span class="t en">Export Operations</span>
+      </div>
+      <div class="ww-company">WOLRDing</div>
+      <div class="ww-tagline">
+        <span class="t ja">輸出機能の付加価値化・収益化</span>
+        <span class="t en">Monetize Export Operations Expertise</span>
+      </div>
+      <ul class="ww-list">
+        <li>
+          <span class="tb ja">資金提供と輸出実務機能を提供することで利益参加</span>
+          <span class="tb en">Profit participation by providing capital and full export operational functions</span>
+        </li>
+        <li>
+          <span class="tb ja">在庫を自ら保有せず、既存の輸出ノウハウを直接収益に転換</span>
+          <span class="tb en">Convert existing export expertise into revenue without holding inventory</span>
+        </li>
+        <li>
+          <span class="tb ja">大和機械貿易の在庫×ダイチトレードの販売力という既存ネットワークを活用</span>
+          <span class="tb en">Leverage the existing networks of both partners without building new ones</span>
+        </li>
+        <li>
+          <span class="tb ja">工作機械という高単価商材での輸出ノウハウの蓄積</span>
+          <span class="tb en">Build expertise in high-value machine tool export operations</span>
+        </li>
+        <li>
+          <span class="tb ja">スキームの幹事として全案件の管理・精算を統括（付加価値最大化）</span>
+          <span class="tb en">Lead entity status: centralized management and settlement of all deals</span>
+        </li>
+      </ul>
+    </div>
+    <div class="winwin-card wc-daichi">
+      <div class="ww-eyebrow">
+        <span class="t ja">海外販売担当</span>
+        <span class="t en">Overseas Sales</span>
+      </div>
+      <div class="ww-company">ダイチトレード</div>
+      <div class="ww-tagline">
+        <span class="t ja">販売チャネルの収益化</span>
+        <span class="t en">Monetize Existing Sales Channel</span>
+      </div>
+      <ul class="ww-list">
+        <li>
+          <span class="tb ja">在庫投資ゼロ・輸出コストゼロで海外販売収益を獲得</span>
+          <span class="tb en">Overseas sales revenue with zero inventory investment and zero export costs</span>
+        </li>
+        <li>
+          <span class="tb ja">日本製工作機械という高品質・高需要商材の安定供給源を確保</span>
+          <span class="tb en">Secure stable supply of high-demand Japanese machinery for existing buyers</span>
+        </li>
+        <li>
+          <span class="tb ja">既存海外バイヤーへの提案商材が拡充（機械カテゴリーへの参入）</span>
+          <span class="tb en">Expand product portfolio for existing overseas buyers into machinery category</span>
+        </li>
+        <li>
+          <span class="tb ja">販売価格を高めるほど全社の利益が増大するインセンティブ構造</span>
+          <span class="tb en">Incentive-aligned: maximize sale price and all parties benefit proportionally</span>
+        </li>
+        <li>
+          <span class="tb ja">消費税還付の配分参加により、販売手数料以上の実質収益を確保</span>
+          <span class="tb en">Tax refund participation generates returns beyond standard commission rates</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 07 NEXT STEPS ══ -->
+<div class="section steel">
+  <div class="sec-eyebrow">08 / Next Steps</div>
+  <div class="sec-title light-txt">
+    <span class="tb ja">初回案件化に向けた4ステップ</span>
+    <span class="tb en">Four Steps to the First Deal</span>
+  </div>
+  <div class="step-grid">
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <div class="step-label">
+        <span class="t ja">３社合意</span>
+        <span class="t en">Tripartite Agreement</span>
+      </div>
+      <div class="step-heading">
+        <span class="t ja">スキーム・配分率の合意</span>
+        <span class="t en">Scheme & Allocation Ratio Agreement</span>
+      </div>
+      <div class="step-body">
+        <span class="tb ja">本提案書をベースに３社で協議。配分率・精算ルール・契約形態（覚書/基本合意書）を確定する。必要に応じて弁護士・税理士を交えた確認を行う。</span>
+        <span class="tb en">Discuss using this proposal as the base. Finalize allocation ratios, settlement rules, and agreement format (MOU / Framework Agreement). Involve legal and tax advisors as needed.</span>
+      </div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <div class="step-label">
+        <span class="t ja">案件選定</span>
+        <span class="t en">Deal Selection</span>
+      </div>
+      <div class="step-heading">
+        <span class="t ja">第1号機械の選定・査定</span>
+        <span class="t en">First Machine: Selection & Valuation</span>
+      </div>
+      <div class="step-body">
+        <span class="tb ja">大和機械貿易が在庫リストを提供。ダイチトレードが海外需要マッチングを確認。WOLRDingが仕入れ価格・諸費用・販売目標を試算し、第1号案件として確定する。</span>
+        <span class="tb en">Yamato Kikai Boeki provides inventory list. Daichi Trade confirms overseas demand match. WOLRDing calculates procurement cost, expenses, and target sale price to confirm first deal.</span>
+      </div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <div class="step-label">
+        <span class="t ja">実務開始</span>
+        <span class="t en">Operations Start</span>
+      </div>
+      <div class="step-heading">
+        <span class="t ja">買付・輸出・販売を並行実施</span>
+        <span class="t en">Procurement, Export & Sales in Parallel</span>
+      </div>
+      <div class="step-body">
+        <span class="tb ja">WOLRDingが機械を買付・輸出手配。ダイチトレードがバイヤーとの商談を並行して進め、輸出完了と販売を最短でクロスさせる。在庫期間の最小化が利益最大化に直結する。</span>
+        <span class="tb en">WOLRDing purchases and arranges export. Daichi Trade conducts buyer negotiations in parallel. Aligning export completion with buyer readiness minimizes holding time and maximizes profit.</span>
+      </div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">04</div>
+      <div class="step-label">
+        <span class="t ja">精算・スケール</span>
+        <span class="t en">Settlement & Scale</span>
+      </div>
+      <div class="step-heading">
+        <span class="t ja">初回精算→スキーム最適化→複数案件化</span>
+        <span class="t en">Settle First Deal → Optimize → Scale</span>
+      </div>
+      <div class="step-body">
+        <span class="tb ja">初回案件の実績（利益・コスト・リードタイム）を３社で検証し、配分率・運用ルールを最適化。実績ベースで複数案件の並行運用体制へ移行し、スキームを定常化する。</span>
+        <span class="tb en">Review first deal results (profit, cost, lead time) across all parties. Optimize allocation ratios and operational rules. Based on verified results, scale to multiple concurrent deals and establish steady-state operations.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="footer-logo">
+    <span>WOLRDing</span> Co., Ltd.<br>
+    大和機械貿易 × WOLRDing × ダイチトレード
+  </div>
+  <div>CONFIDENTIAL — FOR DISCUSSION PURPOSES ONLY — 2026</div>
+  <div style="text-align:right;">
+    <span class="t ja">本資料は協議用草案です。数値はすべて参考値。</span>
+    <span class="t en">Draft for discussion only. All figures are reference estimates.</span>
+  </div>
+</div>
+
+<script>
+function setLang(lang) {
+  document.body.className = 'lang-' + lang;
+  ['ja','en'].forEach(function(l) {
+    document.getElementById('btn-' + l).classList.toggle('active', l === lang);
+  });
+}
+</script>
+
+<script>
+function cParse(id){var v=document.getElementById(id).value.replace(/,/g,'');return parseFloat(v)||0;}
+function cFmtInput(id){
+  var el=document.getElementById(id);
+  var raw=el.value.replace(/,/g,'');
+  var n=parseFloat(raw);
+  if(!isNaN(n)&&raw!==''){el.value=Math.round(n).toLocaleString('ja-JP');}
+}
+function cCalc(){
+  var cost=cParse('c-cost');
+  var sale=cParse('c-sale');
+  var opex=cParse('c-opex');
+  var tax=cost*0.1;
+  var margin=sale-cost-opex;
+  var pool=(margin>0?margin:0)+tax;
+  document.getElementById('r-pool').textContent=cFmt(pool);
+  document.getElementById('r-margin').textContent=cFmt(margin);
+  document.getElementById('r-tax').textContent=cFmt(tax);
+  var pD=parseInt(document.getElementById('sl-d').value)||0;
+  var pW=parseInt(document.getElementById('sl-w').value)||0;
+  var pC=parseInt(document.getElementById('sl-c').value)||0;
+  var total=pD+pW+pC;
+  var st=document.getElementById('c-status');
+  if(total===100){st.textContent='✓ 合計 100%';st.style.color='var(--worlding)';}
+  else{st.textContent='合計 '+total+'%（100%になるよう調整してください）';st.style.color='#c55';}
+  document.getElementById('sv-d').textContent=pD+'%';
+  document.getElementById('sv-w').textContent=pW+'%';
+  document.getElementById('sv-c').textContent=pC+'%';
+  document.getElementById('dp-d').textContent=pD+'%';
+  document.getElementById('dp-w').textContent=pW+'%';
+  document.getElementById('dp-c').textContent=pC+'%';
+  document.getElementById('dy-d').textContent=cFmt(pool*pD/100);
+  document.getElementById('dy-w').textContent=cFmt(pool*pW/100);
+  document.getElementById('dy-c').textContent=cFmt(pool*pC/100);
+  document.getElementById('rb-d').style.flex=pD||0.01;
+  document.getElementById('rb-w').style.flex=pW||0.01;
+  document.getElementById('rb-c').style.flex=pC||0.01;
+  document.getElementById('bl-d').textContent='大和 '+pD+'%';
+  document.getElementById('bl-w').textContent='WOLRDing '+pW+'%';
+  document.getElementById('bl-c').textContent='ダイチ '+pC+'%';
+}
+function cSync(changed){
+  var slD=document.getElementById('sl-d');
+  var slW=document.getElementById('sl-w');
+  var slC=document.getElementById('sl-c');
+  var pD=parseInt(slD.value), pW=parseInt(slW.value), pC=parseInt(slC.value);
+  var pivot=changed==='d'?pD:changed==='w'?pW:pC;
+  var rem=100-pivot;
+  if(changed==='d'){var s=pW+pC;var r=s>0?pW/s:.5;pW=Math.round(rem*r);pC=rem-pW;}
+  else if(changed==='w'){var s2=pD+pC;var r2=s2>0?pD/s2:.5;pD=Math.round(rem*r2);pC=rem-pD;}
+  else{var s3=pD+pW;var r3=s3>0?pD/s3:.5;pD=Math.round(rem*r3);pW=rem-pD;}
+  pD=Math.max(0,Math.min(100,pD));pW=Math.max(0,Math.min(100,pW));pC=Math.max(0,Math.min(100,pC));
+  slD.value=pD;slW.value=pW;slC.value=pC;
+  cCalc();
+}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',cCalc);}else{cCalc();}
+</script>
+</body>
+</html>
