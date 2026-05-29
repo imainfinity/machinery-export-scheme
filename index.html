@@ -978,8 +978,8 @@ body.lang-en .tb.en { display:block; }
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
             <span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--mid);">¥</span>
-            <input id="c-cost" type="text" value="10,000,000"
-              style="background:#f8f7f3;border:1px solid var(--rule);color:var(--ink);font-family:'IBM Plex Mono',monospace;font-size:15px;padding:10px 14px;border-radius:3px;flex:1;outline:none;text-align:right;" oninput="cCalc()" onblur="cFmtInput('c-cost')">
+            <input id="c-cost" type="number" value="10000000" min="0" step="100000"
+              style="background:#f8f7f3;border:1px solid var(--rule);color:var(--ink);font-family:'IBM Plex Mono',monospace;font-size:15px;padding:10px 14px;border-radius:3px;flex:1;outline:none;text-align:right;" oninput="cCalc()">
           </div>
         </div>
 
@@ -989,19 +989,38 @@ body.lang-en .tb.en { display:block; }
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
             <span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--mid);">¥</span>
-            <input id="c-sale" type="text" value="14,000,000"
-              style="background:#f8f7f3;border:1px solid var(--rule);color:var(--ink);font-family:'IBM Plex Mono',monospace;font-size:15px;padding:10px 14px;border-radius:3px;flex:1;outline:none;text-align:right;" oninput="cCalc()" onblur="cFmtInput('c-sale')">
+            <input id="c-sale" type="number" value="14000000" min="0" step="100000"
+              style="background:#f8f7f3;border:1px solid var(--rule);color:var(--ink);font-family:'IBM Plex Mono',monospace;font-size:15px;padding:10px 14px;border-radius:3px;flex:1;outline:none;text-align:right;" oninput="cCalc()">
           </div>
         </div>
 
         <div>
-          <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:#666;margin-bottom:6px;">
-            <span class="t ja">諸費用合計（梱包・輸送・通関・フレイト）</span><span class="t en">Total Operating Costs</span>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:#666;margin-bottom:8px;">
+            <span class="t ja">諸費用明細（項目追加・編集可）</span><span class="t en">Cost Breakdown (Editable)</span>
           </div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--mid);">¥</span>
-            <input id="c-opex" type="text" value="800,000"
-              style="background:#f8f7f3;border:1px solid var(--rule);color:var(--ink);font-family:'IBM Plex Mono',monospace;font-size:15px;padding:10px 14px;border-radius:3px;flex:1;outline:none;text-align:right;" oninput="cCalc()" onblur="cFmtInput('c-opex')">
+
+          <!-- cost items list -->
+          <div id="cost-list" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;"></div>
+
+          <!-- add item row -->
+          <div style="display:flex;gap:6px;margin-bottom:8px;">
+            <input id="new-item-name" type="text" placeholder="項目名 / Item name"
+              style="background:#f8f7f3;border:1px solid var(--rule);color:var(--ink);font-family:'Noto Sans JP',sans-serif;font-size:12px;padding:7px 10px;border-radius:3px;flex:2;outline:none;"
+              onkeydown="if(event.key==='Enter')addCostItem()">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--mid);align-self:center;">¥</span>
+            <input id="new-item-val" type="number" placeholder="0" min="0" step="10000"
+              style="background:#f8f7f3;border:1px solid var(--rule);color:var(--ink);font-family:'IBM Plex Mono',monospace;font-size:13px;padding:7px 10px;border-radius:3px;flex:1.5;outline:none;text-align:right;"
+              onkeydown="if(event.key==='Enter')addCostItem()">
+            <button onclick="addCostItem()"
+              style="background:var(--steel);color:#fff;border:none;border-radius:3px;padding:7px 14px;font-family:'IBM Plex Mono',monospace;font-size:11px;cursor:pointer;white-space:nowrap;letter-spacing:.05em;">＋ 追加</button>
+          </div>
+
+          <!-- cost total display -->
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#eae6dc;border-radius:3px;">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mid);">
+              <span class="t ja">諸費用合計</span><span class="t en">Total Costs</span>
+            </span>
+            <span id="opex-total-disp" style="font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600;color:var(--ink);">¥800,000</span>
           </div>
         </div>
 
@@ -1307,53 +1326,111 @@ function setLang(lang) {
 </script>
 
 <script>
-function cParse(id){var v=document.getElementById(id).value.replace(/,/g,'');return parseFloat(v)||0;}
-function cFmtInput(id){
-  var el=document.getElementById(id);
-  var raw=el.value.replace(/,/g,'');
-  var n=parseFloat(raw);
-  if(!isNaN(n)&&raw!==''){el.value=Math.round(n).toLocaleString('ja-JP');}
+function cFmt(n){return '¥'+Math.round(n).toLocaleString('ja-JP');}
+
+/* ── Cost items state ── */
+var costItems = [
+  {name:'梱包・搬出',   val:200000},
+  {name:'国内輸送',     val:150000},
+  {name:'輸出通関・B/L', val:80000},
+  {name:'海上フレイト', val:350000}
+];
+
+function getOpex(){
+  return costItems.reduce(function(s,it){return s+it.val;},0);
 }
+
+function renderCostList(){
+  var list = document.getElementById('cost-list');
+  if(!list) return;
+  list.innerHTML = '';
+  costItems.forEach(function(item, idx){
+    var row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;gap:6px;';
+    row.innerHTML =
+      '<input type="text" value="'+item.name+'" data-idx="'+idx+'" data-field="name"'+
+      ' style="background:#f8f7f3;border:1px solid var(--rule);color:var(--ink);font-family:\'Noto Sans JP\',sans-serif;font-size:12px;padding:6px 9px;border-radius:3px;flex:2;outline:none;"'+
+      ' oninput="updateItem('+idx+',\'name\',this.value)">'+
+      '<span style="font-family:\'IBM Plex Mono\',monospace;font-size:13px;color:var(--mid);">¥</span>'+
+      '<input type="number" value="'+item.val+'" min="0" step="10000" data-idx="'+idx+'" data-field="val"'+
+      ' style="background:#f8f7f3;border:1px solid var(--rule);color:var(--ink);font-family:\'IBM Plex Mono\',monospace;font-size:13px;padding:6px 9px;border-radius:3px;flex:1.5;outline:none;text-align:right;"'+
+      ' oninput="updateItem('+idx+',\'val\',+this.value)">'+
+      '<button onclick="removeItem('+idx+')"'+
+      ' style="background:none;border:1px solid #ccc;border-radius:3px;color:#999;cursor:pointer;font-size:13px;padding:4px 9px;flex-shrink:0;line-height:1;">✕</button>';
+    list.appendChild(row);
+  });
+  var total = getOpex();
+  var disp = document.getElementById('opex-total-disp');
+  if(disp) disp.textContent = cFmt(total);
+}
+
+function updateItem(idx, field, val){
+  costItems[idx][field] = field==='val' ? (parseFloat(val)||0) : val;
+  var total = getOpex();
+  var disp = document.getElementById('opex-total-disp');
+  if(disp) disp.textContent = cFmt(total);
+  cCalc();
+}
+
+function removeItem(idx){
+  costItems.splice(idx,1);
+  renderCostList();
+  cCalc();
+}
+
+function addCostItem(){
+  var nameEl = document.getElementById('new-item-name');
+  var valEl  = document.getElementById('new-item-val');
+  var name = (nameEl.value||'').trim();
+  var val  = parseFloat(valEl.value)||0;
+  if(!name && val===0) return;
+  costItems.push({name: name||'費用', val: val});
+  nameEl.value = '';
+  valEl.value  = '';
+  renderCostList();
+  cCalc();
+}
+
 function cCalc(){
-  var cost=cParse('c-cost');
-  var sale=cParse('c-sale');
-  var opex=cParse('c-opex');
-  var tax=cost*0.1;
-  var margin=sale-cost-opex;
-  var pool=(margin>0?margin:0)+tax;
-  document.getElementById('r-pool').textContent=cFmt(pool);
-  document.getElementById('r-margin').textContent=cFmt(margin);
-  document.getElementById('r-tax').textContent=cFmt(tax);
-  var pD=parseInt(document.getElementById('sl-d').value)||0;
-  var pW=parseInt(document.getElementById('sl-w').value)||0;
-  var pC=parseInt(document.getElementById('sl-c').value)||0;
-  var total=pD+pW+pC;
-  var st=document.getElementById('c-status');
+  var cost = parseFloat(document.getElementById('c-cost').value)||0;
+  var sale = parseFloat(document.getElementById('c-sale').value)||0;
+  var opex = getOpex();
+  var tax    = cost * 0.1;
+  var margin = sale - cost - opex;
+  var pool   = (margin > 0 ? margin : 0) + tax;
+  document.getElementById('r-pool').textContent   = cFmt(pool);
+  document.getElementById('r-margin').textContent = cFmt(margin);
+  document.getElementById('r-tax').textContent    = cFmt(tax);
+  var pD = parseInt(document.getElementById('sl-d').value)||0;
+  var pW = parseInt(document.getElementById('sl-w').value)||0;
+  var pC = parseInt(document.getElementById('sl-c').value)||0;
+  var total = pD+pW+pC;
+  var st = document.getElementById('c-status');
   if(total===100){st.textContent='✓ 合計 100%';st.style.color='var(--worlding)';}
-  else{st.textContent='合計 '+total+'%（100%になるよう調整してください）';st.style.color='#c55';}
-  document.getElementById('sv-d').textContent=pD+'%';
-  document.getElementById('sv-w').textContent=pW+'%';
-  document.getElementById('sv-c').textContent=pC+'%';
-  document.getElementById('dp-d').textContent=pD+'%';
-  document.getElementById('dp-w').textContent=pW+'%';
-  document.getElementById('dp-c').textContent=pC+'%';
-  document.getElementById('dy-d').textContent=cFmt(pool*pD/100);
-  document.getElementById('dy-w').textContent=cFmt(pool*pW/100);
-  document.getElementById('dy-c').textContent=cFmt(pool*pC/100);
-  document.getElementById('rb-d').style.flex=pD||0.01;
-  document.getElementById('rb-w').style.flex=pW||0.01;
-  document.getElementById('rb-c').style.flex=pC||0.01;
-  document.getElementById('bl-d').textContent='大和 '+pD+'%';
-  document.getElementById('bl-w').textContent='WOLRDing '+pW+'%';
-  document.getElementById('bl-c').textContent='ダイチ '+pC+'%';
+  else{st.textContent='合計 '+total+'%（100%に合わせてください）';st.style.color='#c55';}
+  document.getElementById('sv-d').textContent = pD+'%';
+  document.getElementById('sv-w').textContent = pW+'%';
+  document.getElementById('sv-c').textContent = pC+'%';
+  document.getElementById('dp-d').textContent = pD+'%';
+  document.getElementById('dp-w').textContent = pW+'%';
+  document.getElementById('dp-c').textContent = pC+'%';
+  document.getElementById('dy-d').textContent = cFmt(pool*pD/100);
+  document.getElementById('dy-w').textContent = cFmt(pool*pW/100);
+  document.getElementById('dy-c').textContent = cFmt(pool*pC/100);
+  document.getElementById('rb-d').style.flex = pD||0.01;
+  document.getElementById('rb-w').style.flex = pW||0.01;
+  document.getElementById('rb-c').style.flex = pC||0.01;
+  document.getElementById('bl-d').textContent = '大和 '+pD+'%';
+  document.getElementById('bl-w').textContent = 'WOLRDing '+pW+'%';
+  document.getElementById('bl-c').textContent = 'ダイチ '+pC+'%';
 }
+
 function cSync(changed){
   var slD=document.getElementById('sl-d');
   var slW=document.getElementById('sl-w');
   var slC=document.getElementById('sl-c');
   var pD=parseInt(slD.value), pW=parseInt(slW.value), pC=parseInt(slC.value);
-  var pivot=changed==='d'?pD:changed==='w'?pW:pC;
-  var rem=100-pivot;
+  var rem=100-(changed==='d'?pD:changed==='w'?pW:pC);
   if(changed==='d'){var s=pW+pC;var r=s>0?pW/s:.5;pW=Math.round(rem*r);pC=rem-pW;}
   else if(changed==='w'){var s2=pD+pC;var r2=s2>0?pD/s2:.5;pD=Math.round(rem*r2);pC=rem-pD;}
   else{var s3=pD+pW;var r3=s3>0?pD/s3:.5;pD=Math.round(rem*r3);pW=rem-pD;}
@@ -1361,7 +1438,13 @@ function cSync(changed){
   slD.value=pD;slW.value=pW;slC.value=pC;
   cCalc();
 }
-if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',cCalc);}else{cCalc();}
+
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',function(){renderCostList();cCalc();});
+}else{
+  renderCostList();cCalc();
+}
+
 </script>
 </body>
 </html>
